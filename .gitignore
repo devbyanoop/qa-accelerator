@@ -23,3 +23,6 @@ docs/case-study.pdf
 
 # Personal Claude Code settings. The agents in .claude/agents and .mcp.json are shared.
 .claude/settings.local.json
+
+# Snapshots and console logs the browser tool of the AI agents saves while it works.
+.playwright-mcp/

@@ -12,5 +12,6 @@ import { Tags } from '@utils/tags';
 test('seed', { tag: [Tags.ui] }, async ({ homePage }) => {
   await homePage.goto();
 
-  await expect(homePage.productCards.first()).toBeVisible();
+  // A cold application can take a while to answer the first request.
+  await expect(homePage.productCards.first()).toBeVisible({ timeout: 20_000 });
 });
