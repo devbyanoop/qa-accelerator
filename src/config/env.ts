@@ -42,6 +42,11 @@ export const env = {
    * when asked: VISUAL=true. Other operating systems render fonts differently and would never match.
    */
   visual: process.env.VISUAL === 'true',
+  /**
+   * Set by the AI authoring setup (.mcp.json) on a developer's machine. It makes tests/seed.spec.ts visible, so an
+   * assistant can use it to open the application. Never set in CI, and the seed is not part of any normal run.
+   */
+  authoring: process.env.AI_AUTHORING === 'true',
   /** Burn a live date-and-time bar into every page, so screenshots and videos show when they were taken. */
   stamp: process.env.EVIDENCE_STAMP === 'true',
   /** Shown first on the timestamp bar, for example "FORMAL RUN | build 2.4.1". Set by `npm run regulated:run`. */

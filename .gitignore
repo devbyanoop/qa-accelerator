@@ -20,3 +20,6 @@ docs/**/*.html
 
 # The case study is a personal document, kept on disk only (Markdown and PDF).
 docs/case-study.pdf
+
+# Personal Claude Code settings. The agents in .claude/agents and .mcp.json are shared.
+.claude/settings.local.json

@@ -48,6 +48,7 @@
     "test:tools": "node --test tools/",
     "pin:actions": "node tools/pin-actions.mjs",
     "check:actions": "node tools/pin-actions.mjs --check",
+    "check:no-ai": "node tools/no-ai-in-ci.mjs",
     "docs:pdf": "node tools/docs-to-pdf.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
