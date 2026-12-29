@@ -22,8 +22,8 @@ objects and API clients (see "Using it on your own application" below).
 You can browse the report from the latest run on `main` without installing anything:
 [devbyanoop.github.io/qa-accelerator](https://devbyanoop.github.io/qa-accelerator/).
 
-There are 105 tests by default and 108 if you switch on the visual checks, plus 3 phone-sized ones you can run
-separately. Three of the 105 read the application's database and are skipped unless you point them at it. Each one is tagged, so you can run
+There are 128 tests by default and 131 if you switch on the visual checks, plus 3 phone-sized ones you can run
+separately. Three of the 128 read the application's database and are skipped unless you point them at it. Each one is tagged, so you can run
 only the slice you care about.
 
 - **Authentication:** login, wrong password, and protected pages bouncing anonymous visitors.
@@ -35,7 +35,8 @@ only the slice you care about.
   changed type is caught with a clear message.
 - **Database:** what the application actually stored: an order with its items and payment, a user with a
   hashed password, and a deleted product's row gone.
-- **Write access:** anonymous and customer attempts to change brands, products, users and another customer's
+- **Write access:** anonymous and customer attempts to change brands, products, categories, specifications,
+  users, contact messages and another customer's
   order, each checked against what was stored.
 - **Access control:** admin-only endpoints must answer 401 to anonymous users, 403 to customers and 200 to
   admins.
@@ -246,6 +247,9 @@ bug is fixed it fails, which is the cue to delete the tag.
 | Admin edit product  | the form doesn't pre-fill stock, brand, category or image, so any edit means re-entering them        |
 | Admin add user      | leaving "failed login attempts" and "enabled" blank makes the server answer 500                      |
 | Brands and products | anyone, signed in or not, can create and change them; only delete checks for an admin                |
+| Categories          | anyone, signed in or not, can create and rename them; only delete checks for an admin                |
+| Specifications      | any signed-in customer can add, change and delete product specifications                             |
+| Contact messages    | any signed-in customer can reply to, and change the status of, a message they did not send           |
 | Order status        | any signed-in user can change the status of another customer's order                                 |
 | Orders              | an order is created for a cart with no items                                                         |
 | Accessibility       | a button on the login page has no accessible name (axe `button-name`, critical)                      |

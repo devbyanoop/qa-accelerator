@@ -1,5 +1,6 @@
 import { toProductPayload } from '@api/products-api';
 import { credentialsFor } from '@config/env';
+import { buildSpec } from '@data/builders';
 import { sampleAddress } from '@data/checkout-data';
 import { expect, test } from '@fixtures/app.fixture';
 import { requirement } from '@utils/requirements';
@@ -12,6 +13,7 @@ const callers = [
 ];
 
 const openWrite = 'Known application issue: only DELETE checks for the admin role, so anyone can';
+const anyUser = 'Known application issue: this needs only a signed-in user, so any customer can';
 
 test.describe('Write access to admin data', { tag: [...requirement('REQ-SEC-001')] }, () => {
   for (const { caller, signedIn, refusal } of callers) {
@@ -111,6 +113,98 @@ test.describe('Write access to admin data', { tag: [...requirement('REQ-SEC-001'
       );
 
       test(
+        'creating a category is refused',
+        { tag: [Tags.regression, Tags.api, Tags.knownIssue] },
+        async ({ accessApi, categoriesApi, newCategory }) => {
+          test.fail(true, `${openWrite} create a category.`);
+
+          const status = await accessApi.writeStatus('POST', '/categories', { token, data: newCategory });
+
+          expect.soft(status).toBe(refusal);
+          expect(await categoriesApi.findBySlug(newCategory.slug)).toBeUndefined();
+        },
+      );
+
+      test(
+        'renaming a category is refused',
+        { tag: [Tags.regression, Tags.api, Tags.knownIssue] },
+        async ({ accessApi, categoriesApi, seededCategory }) => {
+          test.fail(true, `${openWrite} rename a category.`);
+
+          const status = await accessApi.writeStatus('PUT', `/categories/${seededCategory.id}`, {
+            token,
+            data: { name: `${seededCategory.name} renamed`, slug: seededCategory.slug },
+          });
+
+          expect.soft(status).toBe(refusal);
+          expect((await categoriesApi.findBySlug(seededCategory.slug))?.name).toBe(seededCategory.name);
+        },
+      );
+
+      test(
+        'deleting a category is refused',
+        { tag: [Tags.regression, Tags.api] },
+        async ({ accessApi, categoriesApi, seededCategory }) => {
+          const status = await accessApi.writeStatus('DELETE', `/categories/${seededCategory.id}`, { token });
+
+          expect(status).toBe(refusal);
+          expect(await categoriesApi.findBySlug(seededCategory.slug)).toBeDefined();
+        },
+      );
+
+      // Specifications and messages turn anonymous callers away, but not customers.
+      test(
+        'adding a product specification is refused',
+        { tag: [Tags.regression, Tags.api, ...(signedIn ? [Tags.knownIssue] : [])] },
+        async ({ accessApi, productSpecsApi, seededProduct }) => {
+          test.fail(signedIn, `${anyUser} add a specification.`);
+
+          const status = await accessApi.writeStatus('POST', `/products/${seededProduct.id}/specs`, {
+            token,
+            data: buildSpec(),
+          });
+
+          expect.soft(status).toBe(refusal);
+          expect(await productSpecsApi.list(seededProduct.id)).toHaveLength(0);
+        },
+      );
+
+      test(
+        'changing a product specification is refused',
+        { tag: [Tags.regression, Tags.api, ...(signedIn ? [Tags.knownIssue] : [])] },
+        async ({ accessApi, productSpecsApi, seededProduct, seededSpec }) => {
+          test.fail(signedIn, `${anyUser} change a specification.`);
+
+          const status = await accessApi.writeStatus(
+            'PUT',
+            `/products/${seededProduct.id}/specs/${seededSpec.id}`,
+            { token, data: { spec_value: 'changed' } },
+          );
+
+          expect.soft(status).toBe(refusal);
+          const [stored] = await productSpecsApi.list(seededProduct.id);
+          expect(stored?.spec_value).toBe(seededSpec.spec_value);
+        },
+      );
+
+      test(
+        'deleting a product specification is refused',
+        { tag: [Tags.regression, Tags.api, ...(signedIn ? [Tags.knownIssue] : [])] },
+        async ({ accessApi, productSpecsApi, seededProduct, seededSpec }) => {
+          test.fail(signedIn, `${anyUser} delete a specification.`);
+
+          const status = await accessApi.writeStatus(
+            'DELETE',
+            `/products/${seededProduct.id}/specs/${seededSpec.id}`,
+            { token },
+          );
+
+          expect.soft(status).toBe(refusal);
+          expect(await productSpecsApi.list(seededProduct.id)).toHaveLength(1);
+        },
+      );
+
+      test(
         'changing another user is refused',
         { tag: [Tags.regression, Tags.api] },
         async ({ accessApi, usersApi, adminToken, seededUser }) => {
@@ -199,4 +293,52 @@ test.describe("Access to another customer's order", { tag: [...requirement('REQ-
       expect(stored?.status).not.toBe('SHIPPED');
     },
   );
+});
+
+test.describe("Access to another person's contact message", { tag: [...requirement('REQ-SEC-004')] }, () => {
+  for (const { caller, signedIn, refusal } of callers) {
+    test.describe(`as ${caller}`, () => {
+      let token: string | undefined;
+
+      test.beforeEach(async ({ authApi }) => {
+        token = undefined;
+        if (signedIn) {
+          const { email, password } = credentialsFor('customer');
+          token = (await authApi.login(email, password)).access_token;
+        }
+      });
+
+      test(
+        'changing its status is refused',
+        { tag: [Tags.regression, Tags.api, ...(signedIn ? [Tags.knownIssue] : [])] },
+        async ({ accessApi, messagesApi, adminToken, seededMessage }) => {
+          test.fail(signedIn, `${anyUser} change the status of any message.`);
+
+          const status = await accessApi.writeStatus('PUT', `/messages/${seededMessage.id}/status`, {
+            token,
+            data: { status: 'RESOLVED' },
+          });
+
+          expect.soft(status).toBe(refusal);
+          expect((await messagesApi.get(adminToken, seededMessage.id)).status).toBe('NEW');
+        },
+      );
+
+      test(
+        'replying to it is refused',
+        { tag: [Tags.regression, Tags.api, ...(signedIn ? [Tags.knownIssue] : [])] },
+        async ({ accessApi, messagesApi, adminToken, seededMessage }) => {
+          test.fail(signedIn, `${anyUser} reply to any message.`);
+
+          const status = await accessApi.writeStatus('POST', `/messages/${seededMessage.id}/reply`, {
+            token,
+            data: { message: 'Reply from someone else' },
+          });
+
+          expect.soft(status).toBe(refusal);
+          expect((await messagesApi.get(adminToken, seededMessage.id)).replies).toHaveLength(0);
+        },
+      );
+    });
+  }
 });

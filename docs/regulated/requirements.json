@@ -18,6 +18,18 @@
     "risk": "high"
   },
   {
+    "id": "REQ-AUTH-004",
+    "title": "A visitor can register an account",
+    "area": "Authentication",
+    "risk": "high"
+  },
+  {
+    "id": "REQ-ACC-001",
+    "title": "A customer can change their own details and password",
+    "area": "Account",
+    "risk": "high"
+  },
+  {
     "id": "REQ-SEC-001",
     "title": "Administrative functions are restricted to the admin role",
     "area": "Security",
@@ -36,6 +48,12 @@
     "risk": "high"
   },
   {
+    "id": "REQ-SEC-004",
+    "title": "Only an admin or the sender can change or answer a contact message",
+    "area": "Security",
+    "risk": "medium"
+  },
+  {
     "id": "REQ-CAT-001",
     "title": "Customers can search and sort the product catalog",
     "area": "Catalog",
@@ -48,6 +66,12 @@
     "risk": "medium"
   },
   { "id": "REQ-CART-001", "title": "Customers can add products to a cart", "area": "Cart", "risk": "medium" },
+  {
+    "id": "REQ-CART-002",
+    "title": "Customers can change quantities and remove products from the cart",
+    "area": "Cart",
+    "risk": "medium"
+  },
   {
     "id": "REQ-ORD-001",
     "title": "A customer can place an order and pay by each supported method",

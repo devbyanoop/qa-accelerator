@@ -5,6 +5,12 @@ import { AccessApi } from '@api/access-api';
 import { AuthApi } from '@api/auth-api';
 import { BrandsApi } from '@api/brands-api';
 import type { Brand } from '@api/brands-api';
+import { CategoriesApi } from '@api/categories-api';
+import type { Category } from '@api/categories-api';
+import { MessagesApi } from '@api/messages-api';
+import type { ContactMessage } from '@api/messages-api';
+import { ProductSpecsApi } from '@api/product-specs-api';
+import type { ProductSpec } from '@api/product-specs-api';
 import { CartsApi } from '@api/carts-api';
 import { InvoicesApi } from '@api/invoices-api';
 import { PaymentApi } from '@api/payment-api';
@@ -15,8 +21,8 @@ import type { ProductReferences } from '@api/reference-api';
 import type { Product } from '@api/types';
 import { UsersApi } from '@api/users-api';
 import type { UserRecord } from '@api/users-api';
-import { buildBrand, buildProduct, buildUser } from '@data/builders';
-import type { BrandDraft, ProductDraft, UserDraft } from '@data/builders';
+import { buildBrand, buildCategory, buildMessage, buildProduct, buildSpec, buildUser } from '@data/builders';
+import type { BrandDraft, CategoryDraft, ProductDraft, UserDraft } from '@data/builders';
 import { ToolshopDb } from '@db/toolshop-db';
 import { AccountPage } from '@pages/account-page';
 import { AdminBrandsPage, BrandFormPage } from '@pages/admin/admin-brands-page';
@@ -30,6 +36,8 @@ import { Header } from '@pages/components/header';
 import { HomePage } from '@pages/home-page';
 import { LoginPage } from '@pages/login-page';
 import { ProductPage } from '@pages/product-page';
+import { ProfilePage } from '@pages/profile-page';
+import { RegisterPage } from '@pages/register-page';
 import { test as base } from './base.fixture';
 
 export interface SeededCart {
@@ -49,6 +57,9 @@ interface AppFixtures {
   referenceApi: ReferenceDataApi;
   paymentApi: PaymentApi;
   accessApi: AccessApi;
+  categoriesApi: CategoriesApi;
+  productSpecsApi: ProductSpecsApi;
+  messagesApi: MessagesApi;
   postcodeApi: PostcodeApi;
 
   /** Read-only connection to the application's database. Needs the DB_ variables; see tests/db. */
@@ -57,6 +68,8 @@ interface AppFixtures {
   // Page objects
   header: Header;
   loginPage: LoginPage;
+  registerPage: RegisterPage;
+  profilePage: ProfilePage;
   homePage: HomePage;
   productPage: ProductPage;
   cartPage: CartPage;
@@ -95,6 +108,12 @@ interface AppFixtures {
   productReferences: ProductReferences;
   newProduct: ProductDraft;
   seededProduct: Product;
+  newCategory: CategoryDraft;
+  seededCategory: Category;
+  /** A specification on the seeded product; it goes when the product does. */
+  seededSpec: ProductSpec;
+  /** A contact message from a visitor. The application cannot delete messages, so it stays. */
+  seededMessage: ContactMessage;
   newUser: UserDraft;
   seededUser: UserDraft & UserRecord;
 }
@@ -123,6 +142,9 @@ export const test = base.extend<AppFixtures>({
   referenceApi: async ({ api }, use) => use(new ReferenceDataApi(api)),
   paymentApi: async ({ api }, use) => use(new PaymentApi(api)),
   accessApi: async ({ api }, use) => use(new AccessApi(api)),
+  categoriesApi: async ({ api }, use) => use(new CategoriesApi(api)),
+  productSpecsApi: async ({ api }, use) => use(new ProductSpecsApi(api)),
+  messagesApi: async ({ api }, use) => use(new MessagesApi(api)),
   postcodeApi: async ({ api }, use) => use(new PostcodeApi(api)),
 
   // eslint-disable-next-line no-empty-pattern
@@ -137,6 +159,8 @@ export const test = base.extend<AppFixtures>({
 
   header: async ({ page }, use) => use(new Header(page)),
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  registerPage: async ({ page }, use) => use(new RegisterPage(page)),
+  profilePage: async ({ page }, use) => use(new ProfilePage(page)),
   homePage: async ({ page }, use) => use(new HomePage(page)),
   productPage: async ({ page }, use) => use(new ProductPage(page)),
   cartPage: async ({ page }, use) => use(new CartPage(page)),
@@ -229,6 +253,23 @@ export const test = base.extend<AppFixtures>({
   seededProduct: async ({ productsApi, adminToken, newProduct, productReferences }, use) => {
     await use(await productsApi.create(adminToken, newProduct, productReferences));
   },
+
+  // Categories are cleaned up by slug, like brands.
+  newCategory: async ({ categoriesApi, adminToken }, use) => {
+    const draft = buildCategory();
+    await use(draft);
+    await categoriesApi.deleteBySlug(adminToken, draft.slug);
+  },
+
+  seededCategory: async ({ categoriesApi, adminToken, newCategory }, use) => {
+    await use(await categoriesApi.create(adminToken, newCategory));
+  },
+
+  seededSpec: async ({ productSpecsApi, adminToken, seededProduct }, use) => {
+    await use(await productSpecsApi.create(adminToken, seededProduct.id, buildSpec()));
+  },
+
+  seededMessage: async ({ messagesApi }, use) => use(await messagesApi.submit(buildMessage())),
 
   // Users are cleaned up by email, so a test must not change the email of the user it creates.
   newUser: async ({ usersApi, adminToken }, use) => {

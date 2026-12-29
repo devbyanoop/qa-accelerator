@@ -20,6 +20,17 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   { files: ['tests/**/*.ts'], ...playwright.configs['flat/recommended'] },
   {
+    // Rules that need type information, to catch a promise nobody waits for. The files are those tsconfig.json
+    // includes.
+    files: ['src/**/*.ts', 'tests/**/*.ts', 'playwright.config.ts'],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+    },
+  },
+  {
     // Plain Node scripts: declare the Node globals they use.
     files: ['tools/**/*.mjs'],
     languageOptions: {

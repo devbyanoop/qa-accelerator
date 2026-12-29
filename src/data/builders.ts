@@ -36,6 +36,42 @@ export function buildProduct(): ProductDraft {
   };
 }
 
+export interface CategoryDraft {
+  name: string;
+  slug: string;
+}
+
+export function buildCategory(): CategoryDraft {
+  const suffix = uniqueSuffix();
+  return { name: `QA Category ${suffix}`, slug: `qa-category-${suffix}` };
+}
+
+export interface SpecDraft {
+  spec_name: string;
+  spec_value: string;
+}
+
+export function buildSpec(): SpecDraft {
+  return { spec_name: `QA Spec ${uniqueSuffix()}`, spec_value: 'original' };
+}
+
+export interface MessageDraft {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+export function buildMessage(): MessageDraft {
+  const suffix = uniqueSuffix();
+  return {
+    name: 'Qa Visitor',
+    email: `qa.visitor.${suffix}@example.com`,
+    subject: 'return',
+    message: `Question from an automated test, reference ${suffix}.`,
+  };
+}
+
 export interface UserDraft {
   firstName: string;
   lastName: string;
