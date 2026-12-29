@@ -19,11 +19,17 @@ release produced it.
 
 ### Added
 
-- Write access tests (19) and the sample requirement `REQ-SEC-003`. They record two defects in Toolshop: brands and
-  products can be created and changed by anyone, and any signed-in user can change an order's status.
+- Write access tests for brands, products, categories, specifications, users, orders and contact messages. They record
+  defects in Toolshop: brands, products and categories can be created and changed by anyone, and any signed-in user can
+  change an order's status, product specifications and other people's contact messages.
+- Tests for registration, changing the cart, and changing your name and password.
+- Sample requirements `REQ-SEC-003`, `REQ-SEC-004`, `REQ-AUTH-004`, `REQ-CART-002` and `REQ-ACC-001`.
+- Type-aware lint rules that fail on a promise nobody waits for.
 
 ### Changed
 
+- The minimum Playwright version is now 1.64.1, matching the runner image.
+- The GitHub Actions are updated to versions that run on Node.js 24.
 - Node.js 22.22.1 or newer is now required, and the workflows run on Node.js 24. Node.js 20 is past end of life.
 
 ### Added
