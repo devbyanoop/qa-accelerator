@@ -45,7 +45,7 @@
     "regulated:compare": "node tools/regulated-compare.mjs",
     "regulated:verify": "node tools/regulated-verify.mjs",
     "regulated:note": "node tools/regulated-note.mjs",
-    "test:tools": "node --test tools/",
+    "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "pin:actions": "node tools/pin-actions.mjs",
     "check:actions": "node tools/pin-actions.mjs --check",
     "check:no-ai": "node tools/no-ai-in-ci.mjs",
@@ -60,7 +60,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.49.0",
-    "@types/node": "^20.14.0",
+    "@types/node": "^24.19.5",
     "allure": "^3.33.0",
     "allure-js-commons": "^3.14.0",
     "allure-playwright": "^3.14.0",
@@ -78,7 +78,7 @@
     "yauzl": "^3.4.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.22.1"
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"

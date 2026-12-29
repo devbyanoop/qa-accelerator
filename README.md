@@ -47,7 +47,7 @@ only the slice you care about.
 
 ## Running it locally
 
-You need Node.js 20 or newer and Docker. Ports 4200 and 8091 have to be free.
+You need Node.js 22.22.1 or newer and Docker. Ports 4200 and 8091 have to be free.
 
 ```
 git clone https://github.com/devbyanoop/qa-accelerator.git

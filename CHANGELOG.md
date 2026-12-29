@@ -17,6 +17,10 @@ release produced it.
 
 ## [Unreleased]
 
+### Changed
+
+- Node.js 22.22.1 or newer is now required, and the workflows run on Node.js 24. Node.js 20 is past end of life.
+
 ### Added
 
 - Optional AI-assisted authoring with Claude Code: Playwright's planner, generator and healer agents in

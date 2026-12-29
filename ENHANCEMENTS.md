@@ -23,7 +23,7 @@ To close an item, meet its "Done when", then tick the box and add the date. Ever
 - [ ] **3a. Three moderate audit findings** in `minimatch`, pulled in by `archiver` 8. The only offered fix is a
       downgrade to `archiver` 7, so wait for an upstream release or decide to accept it.
       Done when: `npm audit` is clean, or the decision is written here.
-- [ ] **4. Node versions conflict.** `lint-staged` needs Node 22.22.1 or later; the local machine has 20.15, CI and
+- [x] **4. Node versions conflict** (2026-12-29). Moved to Node 24, `engines` `>=22.22.1`. `lint-staged` needs Node 22.22.1 or later; the local machine has 20.15, CI and
       `engines` say 20, and Node 20 is past end of life.
       Done when: `engines`, the workflows and the local machine agree on a supported version, the pre-commit hook
       runs, and `npm run test:tools` passes on it.
