@@ -17,6 +17,11 @@ release produced it.
 
 ## [Unreleased]
 
+### Added
+
+- Write access tests (19) and the sample requirement `REQ-SEC-003`. They record two defects in Toolshop: brands and
+  products can be created and changed by anyone, and any signed-in user can change an order's status.
+
 ### Changed
 
 - Node.js 22.22.1 or newer is now required, and the workflows run on Node.js 24. Node.js 20 is past end of life.
