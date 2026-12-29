@@ -12,6 +12,24 @@ export interface ProductQuery {
   sort?: ProductSort;
 }
 
+/** The request body the application expects to create or replace a product. */
+export function toProductPayload(
+  draft: ProductDraft,
+  references: ProductReferences,
+): Record<string, unknown> {
+  return {
+    name: draft.name,
+    description: draft.description,
+    price: draft.price,
+    stock: draft.stock,
+    brand_id: references.brand.id,
+    category_id: references.category.id,
+    product_image_id: references.image.id,
+    is_location_offer: false,
+    is_rental: false,
+  };
+}
+
 export class ProductsApi extends BaseApiClient {
   constructor(request: APIRequestContext) {
     super(request);
@@ -36,17 +54,7 @@ export class ProductsApi extends BaseApiClient {
   create(adminToken: string, draft: ProductDraft, references: ProductReferences): Promise<Product> {
     return this.send<Product>('POST', '/products', {
       headers: bearer(adminToken),
-      data: {
-        name: draft.name,
-        description: draft.description,
-        price: draft.price,
-        stock: draft.stock,
-        brand_id: references.brand.id,
-        category_id: references.category.id,
-        product_image_id: references.image.id,
-        is_location_offer: false,
-        is_rental: false,
-      },
+      data: toProductPayload(draft, references),
     });
   }
 

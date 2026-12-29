@@ -30,6 +30,12 @@
     "risk": "high"
   },
   {
+    "id": "REQ-SEC-003",
+    "title": "Customers can only access and change their own orders",
+    "area": "Security",
+    "risk": "high"
+  },
+  {
     "id": "REQ-CAT-001",
     "title": "Customers can search and sort the product catalog",
     "area": "Catalog",

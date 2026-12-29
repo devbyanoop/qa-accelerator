@@ -22,8 +22,8 @@ objects and API clients (see "Using it on your own application" below).
 You can browse the report from the latest run on `main` without installing anything:
 [devbyanoop.github.io/qa-accelerator](https://devbyanoop.github.io/qa-accelerator/).
 
-There are 86 tests by default and 89 if you switch on the visual checks, plus 3 phone-sized ones you can run
-separately. Three of the 86 read the application's database and are skipped unless you point them at it. Each one is tagged, so you can run
+There are 105 tests by default and 108 if you switch on the visual checks, plus 3 phone-sized ones you can run
+separately. Three of the 105 read the application's database and are skipped unless you point them at it. Each one is tagged, so you can run
 only the slice you care about.
 
 - **Authentication:** login, wrong password, and protected pages bouncing anonymous visitors.
@@ -35,6 +35,8 @@ only the slice you care about.
   changed type is caught with a clear message.
 - **Database:** what the application actually stored: an order with its items and payment, a user with a
   hashed password, and a deleted product's row gone.
+- **Write access:** anonymous and customer attempts to change brands, products, users and another customer's
+  order, each checked against what was stored.
 - **Access control:** admin-only endpoints must answer 401 to anonymous users, 403 to customers and 200 to
   admins.
 - **Payment rules:** each validation rule of the payment check, valid and invalid input.
@@ -237,14 +239,16 @@ Testing the app turned up some real defects. Each one is written as a `@known-is
 expectation, marked as an expected failure. While the bug exists the test counts as a pass, and the day the
 bug is fixed it fails, which is the cue to delete the tag.
 
-| Area               | What's wrong                                                                                         |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| Admin brands       | search results are cached for an hour and not cleared on delete, so a deleted brand keeps showing up |
-| Payment check      | an unsupported payment method is accepted as "Payment was successful"                                |
-| Admin edit product | the form doesn't pre-fill stock, brand, category or image, so any edit means re-entering them        |
-| Admin add user     | leaving "failed login attempts" and "enabled" blank makes the server answer 500                      |
-| Orders             | an order is created for a cart with no items                                                         |
-| Accessibility      | a button on the login page has no accessible name (axe `button-name`, critical)                      |
+| Area                | What's wrong                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Admin brands        | search results are cached for an hour and not cleared on delete, so a deleted brand keeps showing up |
+| Payment check       | an unsupported payment method is accepted as "Payment was successful"                                |
+| Admin edit product  | the form doesn't pre-fill stock, brand, category or image, so any edit means re-entering them        |
+| Admin add user      | leaving "failed login attempts" and "enabled" blank makes the server answer 500                      |
+| Brands and products | anyone, signed in or not, can create and change them; only delete checks for an admin                |
+| Order status        | any signed-in user can change the status of another customer's order                                 |
+| Orders              | an order is created for a cart with no items                                                         |
+| Accessibility       | a button on the login page has no accessible name (axe `button-name`, critical)                      |
 
 The accessibility tests also keep a baseline of violations the app already has, and only fail on new ones.
 
