@@ -339,6 +339,17 @@ storage of an approved pack, and running without public CI.
 Details: [docs/regulated](docs/regulated/README.pdf) for the regulated-use material and
 [docs/reporting.pdf](docs/reporting.pdf) for how the standard and regulated reports differ.
 
+## Writing tests with AI (optional)
+
+If you use [Claude Code](https://claude.com/claude-code), the repository comes set up for it. Playwright's planner,
+generator and healer agents are in `.claude/agents`, a browser tool for them is declared in `.mcp.json`, and
+`CLAUDE.md` tells them how tests are written here: the fixtures, the tags, the page objects, no hardcoded values. You
+ask for a plan, get a spec in the project's own style, run it, and review it like a colleague's pull request.
+
+Two rules come with it. AI stays on your machine: no workflow uses it, and `npm run check:no-ai` fails CI if one
+ever does. And a regulated run only executes reviewed, committed scripts. The steps, example prompts and
+troubleshooting are in [docs/ai-assisted-authoring.pdf](docs/ai-assisted-authoring.pdf).
+
 ## Project layout
 
 ```
@@ -346,9 +357,10 @@ src/        the framework: page objects, API clients, fixtures, test data, confi
 tests/      the specs, by layer: api, ui, db
 tools/      Node tools run by npm scripts and CI: start the app, build reports, traceability, evidence pack
 config/     report settings (Allure)
-docs/       guides, architecture, case study, regulated-use material
+docs/       guides, architecture, regulated-use material
 infra/      Docker Compose file for the application under test
 reports/    everything a run generates (git-ignored): _raw, standard, regulated
+.claude/    agents for AI-assisted authoring (optional, see CLAUDE.md)
 .github/    CI workflow, Dependabot, issue and PR templates, CONTRIBUTING, SECURITY, CODEOWNERS
 ```
 

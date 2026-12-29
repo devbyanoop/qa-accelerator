@@ -1,2 +1,5 @@
 # Generated from the Markdown guides; not formatted by hand.
 docs/*.html
+
+# Written by `npx playwright init-agents`; kept as Playwright generates them so they can be regenerated.
+.claude/agents

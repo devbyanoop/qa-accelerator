@@ -17,6 +17,13 @@ release produced it.
 
 ## [Unreleased]
 
+### Added
+
+- Optional AI-assisted authoring with Claude Code: Playwright's planner, generator and healer agents in
+  `.claude/agents`, the `playwright-test` MCP server in `.mcp.json`, a conventions file (`CLAUDE.md`) and a seed test
+  that is skipped in every normal run. It runs on a developer's machine only.
+- `npm run check:no-ai`, run in CI, fails the build if a workflow uses an AI service.
+
 ## [1.0.0] - 2026-11-04
 
 The first stable release.

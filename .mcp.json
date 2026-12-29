@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "playwright-test": {
+      "command": "node",
+      "args": ["node_modules/@playwright/test/cli.js", "run-test-mcp-server"],
+      "env": { "AI_AUTHORING": "true" }
+    }
+  }
+}

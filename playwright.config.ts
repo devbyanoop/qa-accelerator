@@ -29,6 +29,9 @@ const browserDevices = {
 // written for a desktop layout.
 const mobileSpecs = /[\\/]ui[\\/]mobile[\\/].*\.spec\.ts$/;
 
+// The starting point for AI-assisted authoring (docs/ai-assisted-authoring). It is not a test, so a normal run skips it.
+const seedSpec = /[\\/]seed\.spec\.ts$/;
+
 function projectFor(name: string): Project {
   const device = browserDevices[name as keyof typeof browserDevices];
   if (!device) {
@@ -38,7 +41,9 @@ function projectFor(name: string): Project {
   return {
     name,
     use: { ...device },
-    ...(isMobile ? { testMatch: mobileSpecs } : { testIgnore: mobileSpecs }),
+    ...(isMobile
+      ? { testMatch: mobileSpecs }
+      : { testIgnore: env.authoring ? mobileSpecs : [mobileSpecs, seedSpec] }),
   };
 }
 
